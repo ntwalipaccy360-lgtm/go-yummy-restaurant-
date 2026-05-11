@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin') ||
+        request.auth.token.email == 'ntwalipaccy360@gmail.com'
+      );
+    }
+
+    function isStaff() {
+      return isAdmin() || (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'staff'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Reservations rules
+    match /reservations/{reservationId} {
+      allow create: if true && 
+        isValidId(reservationId) &&
+        incoming().fullName is string && incoming().fullName.size() <= 100 &&
+        incoming().contactInfo is string && incoming().contactInfo.size() <= 100 &&
+        incoming().date is string && incoming().date.size() == 10 &&
+        incoming().time is string && incoming().time.size() == 5 &&
+        incoming().guests is string && incoming().guests.size() <= 20 &&
+        incoming().occasion is string && incoming().occasion.size() <= 50 &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time;
+
+      allow read, update, delete: if isStaff(); 
+    }
+
+    // Settings rules
+    match /settings/restaurant {
+      allow read: if true; 
+      allow write: if isAdmin();
+    }
+
+    // Admins rules
+    match /admins/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+    
+    // For the connection test
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}

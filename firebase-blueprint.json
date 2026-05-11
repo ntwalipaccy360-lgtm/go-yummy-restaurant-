@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "Reservation": {
+      "title": "Reservation",
+      "description": "A table reservation at the restaurant",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "description": "Guest's full name" },
+        "contactInfo": { "type": "string", "description": "Phone or email" },
+        "date": { "type": "string", "description": "Reservation date (YYYY-MM-DD)" },
+        "time": { "type": "string", "description": "Reservation time (HH:mm)" },
+        "guests": { "type": "string", "description": "Number of guests" },
+        "occasion": { "type": "string", "description": "Dining occasion" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"], "description": "Reservation status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the reservation was made" }
+      },
+      "required": ["fullName", "contactInfo", "date", "time", "guests", "occasion", "status", "createdAt"]
+    },
+    "Settings": {
+      "title": "Restaurant Settings",
+      "description": "Configuration for the restaurant website",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "eyebrow": { "type": "string" },
+        "headline": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "badgeNum": { "type": "string" },
+        "badgeLabel": { "type": "string" },
+        "about1": { "type": "string" },
+        "about2": { "type": "string" },
+        "stat1": { "type": "string" },
+        "stat1l": { "type": "string" },
+        "stat2": { "type": "string" },
+        "stat2l": { "type": "string" },
+        "stat3": { "type": "string" },
+        "stat3l": { "type": "string" },
+        "addr1": { "type": "string" },
+        "addr2": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "footerTag": { "type": "string" },
+        "h1": { "type": "string" },
+        "h2": { "type": "string" },
+        "h3": { "type": "string" },
+        "h4": { "type": "string" },
+        "heroImg": { "type": "string" },
+        "aboutImg": { "type": "string" },
+        "g1": { "type": "string" },
+        "g2": { "type": "string" },
+        "g3": { "type": "string" },
+        "g4": { "type": "string" },
+        "g5": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "instagram": { "type": "string" },
+        "tiktok": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/reservations/{reservationId}": {
+      "schema": "Reservation",
+      "description": "Collection of customer reservations"
+    },
+    "/settings/restaurant": {
+      "schema": "Settings",
+      "description": "Global restaurant website settings"
+    },
+    "/admins/{userId}": {
+      "schema": { "type": "object", "properties": { "email": { "type": "string" }, "role": { "type": "string", "enum": ["admin", "staff"] } } },
+      "description": "Authorized administrators and staff"
+    }
+  }
+}
